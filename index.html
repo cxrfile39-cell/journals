@@ -68,6 +68,13 @@ body.reading #viewer{display:flex}
 .round{flex:none;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;
   background:rgba(255,255,255,.22);color:#fff;text-decoration:none}
 .round svg{width:22px;height:22px}
+.refresh{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;
+  background:light-dark(#fff,#1a2236);color:var(--ink);box-shadow:0 4px 14px -8px rgba(20,33,61,.5)}
+.refresh svg{width:22px;height:22px}
+.refresh:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin svg{animation:none;opacity:.5}}
 nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 13px 6px 6px;min-height:42px;
@@ -156,6 +163,7 @@ iframe.on{display:block}
    <path d="M76 72l10 10" stroke="#ffb020" stroke-width="8" stroke-linecap="round"/>
   </svg>
   <div><h1>各科文獻週報</h1><p>六個次專科・PubMed 最新文獻・每週更新</p></div>
+  <button class="refresh" id="homeReload" title="重新整理" aria-label="重新整理"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
  </div>
  <div class="grid" id="grid"></div>
  <p class="foot">點選科別進入閱讀，可隨時在上方切換</p>
@@ -173,6 +181,7 @@ iframe.on{display:block}
  <div id="bar">
   <button class="round" id="homeBtn" title="回首頁" aria-label="回首頁"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
   <nav id="tabs" role="tablist"></nav>
+  <button class="round" id="reloadBtn" title="重新整理這一科" aria-label="重新整理這一科"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <a class="round" id="ext" href="#" target="_blank" rel="noopener" title="在新分頁開啟" aria-label="在新分頁開啟"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
  </div>
  <main id="stage"></main>
@@ -203,9 +212,11 @@ grid.innerHTML=SITES.map(s=>`
 tabs.innerHTML=SITES.map(s=>`<button role="tab" data-id="${s.id}" style="${vars(s)}"><i>${ico(s)}</i>${s.name}</button>`).join('');
 
 const frames={};
+let cur=null;
 function open(id){
  const s=SITES.find(x=>x.id===id);
  if(!s){goHome();return}
+ cur=s.id;
  document.body.classList.add('reading');
  if(!frames[s.id]){
   const f=document.createElement('iframe');f.src=s.url;f.title=s.name;
@@ -230,6 +241,15 @@ function goHome(){
 grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b)open(b.dataset.id)});
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)});
 $('homeBtn').addEventListener('click',goHome);
+// 重新整理：首頁重新載入整頁；閱讀時只重新載入目前這一科
+$('homeReload').addEventListener('click',e=>{e.currentTarget.classList.add('spin');location.reload()});
+$('reloadBtn').addEventListener('click',()=>{
+ const f=frames[cur], btn=$('reloadBtn'); if(!f)return;
+ btn.classList.add('spin');
+ const done=()=>{btn.classList.remove('spin');f.removeEventListener('load',done)};
+ f.addEventListener('load',done); setTimeout(done,15000);
+ try{f.contentWindow.location.reload()}catch(err){const s=SITES.find(x=>x.id===cur);f.src=s.url+'?r='+Date.now()}
+});
 window.addEventListener('popstate',()=>{const h=location.hash.slice(1);h?open(h):goHome()});
 if(location.hash.slice(1))open(location.hash.slice(1));
 
