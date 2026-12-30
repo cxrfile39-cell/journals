@@ -38,6 +38,9 @@ button{font:inherit;cursor:pointer}
 .card .blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
 .card .b1{width:70%;aspect-ratio:1;right:-18%;top:-16%}
 .card .b2{width:34%;aspect-ratio:1;left:-10%;top:30%;background:rgba(255,255,255,.1)}
+.card:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:150px}
+.card:last-child:nth-child(odd) svg.ill{left:auto;right:6%;top:50%;width:auto;height:84%;transform:translateY(-50%)}
+@media(min-width:760px){.card:last-child:nth-child(odd){min-height:200px}}
 .card svg.ill{position:absolute;top:8%;left:50%;width:62%;transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
 .card b{position:relative;font-size:clamp(20px,5vw,26px);line-height:1.1}
 .card small{position:relative;opacity:.9;font-size:13px;margin-top:2px}
@@ -141,6 +144,14 @@ iframe.on{display:block}
    <circle cx="80" cy="70" r="13" fill="#f3e8ff"/><circle cx="77" cy="68" r="6" fill="#9d4edd"/><circle cx="84" cy="74" r="3.5" fill="#c77dff"/>
   </symbol>
   <!-- 麻醉：面罩 + 監視器 -->
+  <!-- 乳房：粉紅絲帶 + 乳房攝影 -->
+  <symbol id="i-breast" viewBox="0 0 100 100">
+   <rect x="52" y="10" width="40" height="50" rx="6" fill="#2a1022"/>
+   <path d="M60 52c0-18 10-30 24-34-4 10-4 22 0 34z" fill="#f6d5e6" opacity=".9"/>
+   <circle cx="72" cy="38" r="4" fill="#ff8fc2"/>
+   <path d="M40 14c-10 0-16 8-16 16 0 9 5 16 10 23L16 86l12 6 16-30 16 30 12-6-18-33c5-7 10-14 10-23 0-8-6-16-16-16z" fill="#ff6fae" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M40 24c-5 0-7 4-7 7 0 4 3 9 7 14 4-5 7-10 7-14 0-3-2-7-7-7z" fill="#8e2a5e"/>
+  </symbol>
   <symbol id="i-anes" viewBox="0 0 100 100">
    <rect x="46" y="8" width="48" height="36" rx="5" fill="#0b2e2b"/>
    <path d="M50 30h10l4-10 6 18 4-8h16" fill="none" stroke="#5cf2c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -162,7 +173,7 @@ iframe.on{display:block}
    <circle cx="66" cy="62" r="14" fill="none" stroke="#ffb020" stroke-width="7"/>
    <path d="M76 72l10 10" stroke="#ffb020" stroke-width="8" stroke-linecap="round"/>
   </svg>
-  <div><h1>各科文獻週報</h1><p>六個次專科・PubMed 最新文獻・每週更新</p></div>
+  <div><h1>各科文獻週報</h1><p>七個次專科・PubMed 最新文獻・每週更新</p></div>
   <button class="refresh" id="homeReload" title="重新整理" aria-label="重新整理"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
  </div>
  <div class="grid" id="grid"></div>
@@ -196,7 +207,8 @@ const SITES=[
  {id:"er",    name:"急診",  en:"Emergency",    url:B+"ER_board/",       c1:"#ff5a5f",c2:"#b5172b"},
  {id:"rad",   name:"放射",  en:"Radiology",    url:B+"radiology-board/",c1:"#4f8bff",c2:"#2242c9"},
  {id:"hemonc",name:"血腫",  en:"Hema-Onco",    url:B+"hemaonco/",       c1:"#b36bff",c2:"#6a1fb8"},
- {id:"anes",  name:"麻醉",  en:"Anesthesia",   url:B+"anes_board/",     c1:"#2ed3b7",c2:"#0b8073"}
+ {id:"anes",  name:"麻醉",  en:"Anesthesia",   url:B+"anes_board/",     c1:"#2ed3b7",c2:"#0b8073"},
+ {id:"breast",name:"乳房",  en:"Breast",       url:B+"breast-board/",   c1:"#d46ab0",c2:"#7a2a5c"}
 ];
 const $=id=>document.getElementById(id);
 const grid=$('grid'),tabs=$('tabs'),stage=$('stage'),ext=$('ext'),bar=$('bar');

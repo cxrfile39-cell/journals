@@ -1,7 +1,7 @@
 {
  "name": "各科文獻週報",
  "short_name": "文獻週報",
- "description": "小兒科、婦產科、急診、放射、血腫、麻醉 每週 PubMed 文獻",
+ "description": "小兒科、婦產科、急診、放射、血腫、麻醉、乳房 每週 PubMed 文獻",
  "lang": "zh-Hant",
  "start_url": "./",
  "scope": "./",
